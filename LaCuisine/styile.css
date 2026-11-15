@@ -1,0 +1,176 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Cairo', sans-serif;
+    background-color: #fff;
+    color: #333;
+    padding-top: 56px;
+}
+
+/* Navbar */
+.navbar {
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-size: 25px;
+    color: #ffc107 !important;
+}
+
+.nav-link {
+    margin: 0 8px;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    color: #ffc107 !important;
+}
+
+/* Carousel */
+.carousel-item {
+    height: 550px;
+}
+
+.carousel-item img {
+    width: 100%;
+    height: 550px;
+    object-fit: cover;
+    filter: brightness(55%);
+}
+
+.carousel-caption {
+    bottom: 30%;
+}
+
+.carousel-caption h1 {
+    font-size: 42px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.carousel-caption p {
+    font-size: 20px;
+}
+
+/* Sections */
+section {
+    scroll-margin-top: 80px;
+}
+
+.section-title {
+    color: #b8860b;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+/* Menu Cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.card-img-top {
+    height: 230px;
+    object-fit: cover;
+}
+
+.card-title {
+    font-weight: bold;
+}
+
+/* About */
+.about-section {
+    background-color: #f8f5ef;
+}
+
+.about-section img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+}
+
+.about-section ul li {
+    margin: 10px 0;
+    color: #198754;
+    font-weight: 600;
+}
+
+/* Booking */
+.booking-section {
+    background-color: #343a40;
+    color: white;
+}
+
+.booking-section h2 {
+    color: #ffc107;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+/* Modal */
+.modal-content {
+    border-radius: 15px;
+}
+
+.modal-header {
+    background-color: #343a40;
+    color: white;
+}
+
+/* Footer */
+.footer {
+    line-height: 1.9;
+}
+
+.footer h5 {
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+
+.social-links a {
+    display: inline-block;
+    color: #ffc107;
+    text-decoration: none;
+    margin: 5px;
+}
+
+.social-links a:hover {
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .carousel-item,
+    .carousel-item img {
+        height: 350px;
+    }
+
+    .carousel-caption {
+        bottom: 20%;
+    }
+
+    .carousel-caption h1 {
+        font-size: 25px;
+    }
+
+    .carousel-caption p {
+        font-size: 15px;
+    }
+
+    .about-section img {
+        height: 300px;
+    }
+}
