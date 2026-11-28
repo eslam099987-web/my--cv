@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آلة حاسبة تفاعلية - جامعة الأقصى</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #0e0d17;
+            color: white;
+            font-family: Arial, Tahoma, sans-serif;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 560px;
+            padding: 28px;
+            border-radius: 22px;
+            background: #19192d;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+        }
+
+        h1 {
+            margin-bottom: 28px;
+            text-align: center;
+            color: #ffc107;
+            font-size: 24px;
+        }
+
+        .display {
+            min-height: 145px;
+            margin-bottom: 28px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            overflow-wrap: anywhere;
+            border: 1px solid #514326;
+            border-radius: 22px;
+            background: #0e0d17;
+            font-size: 55px;
+            font-weight: bold;
+            direction: ltr;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        button {
+            min-height: 86px;
+            border: none;
+            border-radius: 22px;
+            background: #29293e;
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.2);
+        }
+
+        .clear, .delete {
+            color: #f04450;
+            background: #3a2030;
+        }
+
+        .operator {
+            color: #ffc107;
+            background: #3c3425;
+        }
+
+        .equal {
+            grid-column: span 2;
+            color: #17120a;
+            background: #ffc107;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .help {
+            margin-top: 24px;
+            color: #c9c9d4;
+            font-size: 14px;
+            line-height: 1.9;
+            text-align: center;
+        }
+
+        .help strong {
+            color: #ffc107;
+        }
+
+        @media (max-width: 420px) {
+            .calculator {
+                padding: 18px;
+            }
+
+            button {
+                min-height: 72px;
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="calculator">
+
+        <h1>آلة حاسبة بلغة JavaScript</h1>
+
+        <div class="display" id="display">0</div>
+
+        <section class="buttons">
+
+            <button class="clear" data-action="clear">C</button>
+            <button class="delete" data-action="delete">⌫</button>
+            <button class="operator" data-action="percent">%</button>
+            <button class="operator" data-operator="/">÷</button>
+
+            <button data-number="7">7</button>
+            <button data-number="8">8</button>
+            <button data-number="9">9</button>
+            <button class="operator" data-operator="*">×</button>
+
+            <button data-number="4">4</button>
+            <button data-number="5">5</button>
+            <button data-number="6">6</button>
+            <button class="operator" data-operator="-">−</button>
+
+            <button data-number="1">1</button>
+            <button data-number="2">2</button>
+            <button data-number="3">3</button>
+            <button class="operator" data-operator="+">+</button>
+
+            <button class="zero" data-number="0">0</button>
+            <button data-action="decimal">.</button>
+
+            <button class="equal" data-action="equals">=</button>
+
+        </section>
+
+        <p class="help">
+            <strong>اختصارات لوحة المفاتيح</strong><br>
+            استخدم 0-9 لإدخال الأرقام، و + - * / للعمليات الحسابية،
+            و Enter أو = لحساب النتيجة، و Escape للمسح،
+            و Backspace لحذف آخر رقم.
+        </p>
+
+    </main>
+
+    <script>
+
+        const display = document.getElementById("display");
+
+        let currentValue = "0";
+        let storedValue = null;
+        let selectedOperator = null;
+        let shouldStartNewNumber = false;
+
+        // تحديث شاشة الآلة الحاسبة
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        // إدخال الأرقام
+        function enterNumber(number) {
+
+            if (shouldStartNewNumber || currentValue === "خطأ") {
+                currentValue = number;
+                shouldStartNewNumber = false;
+            }
+
+            else if (currentValue === "0") {
+                currentValue = number;
+            }
+
+            else if (currentValue.length < 15) {
+                currentValue += number;
+            }
+
+            updateDisplay();
+        }
+
+        // إدخال الفاصلة العشرية
+        function enterDecimal() {
+
+            if (shouldStartNewNumber || currentValue === "خطأ") {
+                currentValue = "0.";
+                shouldStartNewNumber = false;
+            }
+
+            else if (!currentValue.includes(".")) {
+                currentValue += ".";
+            }
+
+            updateDisplay();
+        }
+
+        // اختيار العملية الحسابية
+        function chooseOperator(operator) {
+
+            if (currentValue === "خطأ") return;
+
+            if (selectedOperator && !shouldStartNewNumber) {
+                calculate();
+            }
+
+            storedValue = Number(currentValue);
+            selectedOperator = operator;
+            shouldStartNewNumber = true;
+        }
+
+        // تنفيذ العمليات الحسابية
+        function calculate() {
+
+            if (selectedOperator === null || storedValue === null) {
+                return;
+            }
+
+            const secondValue = Number(currentValue);
+            let result;
+
+            switch (selectedOperator) {
+
+                case "+":
+                    result = storedValue + secondValue;
+                    break;
+
+                case "-":
+                    result = storedValue - secondValue;
+                    break;
+
+                case "*":
+                    result = storedValue * secondValue;
+                    break;
+
+                case "/":
+
+                    if (secondValue === 0) {
+                        currentValue = "خطأ";
+                        storedValue = null;
+                        selectedOperator = null;
+                        shouldStartNewNumber = true;
+                        updateDisplay();
+                        return;
+                    }
+
+                    result = storedValue / secondValue;
+                    break;
+            }
+
+            currentValue = String(Number(result.toPrecision(12)));
+
+            storedValue = null;
+            selectedOperator = null;
+            shouldStartNewNumber = true;
+
+            updateDisplay();
+        }
+
+        // مسح جميع البيانات
+        function clearCalculator() {
+
+            currentValue = "0";
+            storedValue = null;
+            selectedOperator = null;
+            shouldStartNewNumber = false;
+
+            updateDisplay();
+        }
+
+        // حذف آخر رقم
+        function deleteLast() {
+
+            if (currentValue === "خطأ" || shouldStartNewNumber) {
+                currentValue = "0";
+                shouldStartNewNumber = false;
+            }
+
+            else {
+                currentValue = currentValue.length > 1
+                    ? currentValue.slice(0, -1)
+                    : "0";
+
+                if (currentValue === "-") {
+                    currentValue = "0";
+                }
+            }
+
+            updateDisplay();
+        }
+
+        // حساب النسبة المئوية
+        function applyPercent() {
+
+            if (currentValue === "خطأ") return;
+
+            currentValue = String(Number(currentValue) / 100);
+
+            shouldStartNewNumber = true;
+
+            updateDisplay();
+        }
+
+        // التعامل مع أزرار الآلة الحاسبة
+        document.querySelector(".buttons").addEventListener("click", function(event) {
+
+            const button = event.target.closest("button");
+
+            if (!button) return;
+
+            if (button.dataset.number !== undefined) {
+                enterNumber(button.dataset.number);
+            }
+
+            else if (button.dataset.operator) {
+                chooseOperator(button.dataset.operator);
+            }
+
+            else {
+
+                switch (button.dataset.action) {
+
+                    case "clear":
+                        clearCalculator();
+                        break;
+
+                    case "delete":
+                        deleteLast();
+                        break;
+
+                    case "decimal":
+                        enterDecimal();
+                        break;
+
+                    case "percent":
+                        applyPercent();
+                        break;
+
+                    case "equals":
+                        calculate();
+                        break;
+                }
+            }
+        });
+
+        // اختصارات لوحة المفاتيح
+        document.addEventListener("keydown", function(event) {
+
+            if (/^[0-9]$/.test(event.key)) {
+                enterNumber(event.key);
+            }
+
+            else if (["+", "-", "*", "/"].includes(event.key)) {
+                chooseOperator(event.key);
+            }
+
+            else if (event.key === "." || event.key === ",") {
+                enterDecimal();
+            }
+
+            else if (event.key === "Enter" || event.key === "=") {
+                event.preventDefault();
+                calculate();
+            }
+
+            else if (event.key === "Escape") {
+                clearCalculator();
+            }
+
+            else if (event.key === "Backspace") {
+                event.preventDefault();
+                deleteLast();
+            }
+
+            else if (event.key === "%") {
+                applyPercent();
+            }
+        });
+
+    </script>
+
+</body>
+</html>
